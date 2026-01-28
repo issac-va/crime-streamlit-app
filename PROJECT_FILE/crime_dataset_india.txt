@@ -1,0 +1,210 @@
+# %%
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+df=pd.read_csv('crime_dataset_india.csv')
+df
+
+# %%
+df.shape
+
+# %%
+df.head()
+
+# %%
+df.tail()
+
+# %%
+df.dtypes
+
+# %%
+df.columns
+
+# %%
+df.isna().sum()
+
+# %%
+df.corr(numeric_only=True)
+
+# %%
+sns.heatmap(df.corr(numeric_only=True))
+
+# %%
+df1=df['City'].value_counts()
+df1
+
+# %%
+df2=df['Crime Description'].value_counts()
+df2
+
+# %%
+df3=df['Victim Gender'].value_counts()
+df3
+
+# %%
+plt.bar(df3.index,df3.values,color='r')
+plt.xlabel('values')
+plt.ylabel('gender')
+plt.title('Gender graph')
+
+# %%
+df['Victim Gender'] = df['Victim Gender'].replace('X', 'Other')
+df
+
+# %%
+df['Victim Gender'].value_counts()
+
+# %%
+df4=df['Weapon Used'].value_counts()
+df4
+
+# %%
+plt.bar(df4.index,df4.values,color='k')
+plt.xlabel('Weapons')
+plt.ylabel('Count')
+plt.title('Weapons Used')
+
+# %%
+df5=df['Crime Domain'].value_counts()
+df5
+
+# %%
+plt.bar(df5.index,df5.values,color='b')
+plt.xlabel('Domain')
+plt.ylabel('Count')
+plt.title('Crime Domain Graph')
+
+# %%
+df6=df['Case Closed'].value_counts()
+df6
+
+# %%
+plt.bar(df6.index,df6.values,color='m')
+plt.xlabel('Closed')
+plt.ylabel('count')
+plt.title('Case Closed Graph')
+
+# %%
+df['Date Reported'] = pd.to_datetime(df['Date Reported'], errors='coerce')
+df['Report_Year'] = df['Date Reported'].dt.year
+df['Report_Month'] = df['Date Reported'].dt.month
+
+
+# %%
+df
+
+# %%
+df.drop(['Report Number','Date Reported','Date of Occurrence','Date Case Closed'], axis=1, inplace=True)
+df
+
+
+# %%
+df.isna().sum()
+
+# %%
+df['Weapon Used'] = df['Weapon Used'].fillna('Unknown')
+df['Report_Year'] = df['Report_Year'].fillna(df['Report_Year'].median())
+df['Report_Month'] = df['Report_Month'].fillna(df['Report_Month'].mode()[0])
+df
+
+# %%
+df.isna().sum()
+
+# %%
+df.dtypes
+
+# %%
+df['Time of Occurrence'] = pd.to_datetime(df['Time of Occurrence'],errors='coerce')
+df
+
+
+# %%
+df['Occur_Hour'] = df['Time of Occurrence'].dt.hour
+df
+
+# %%
+df['Occur_Hour'] = df['Occur_Hour'].fillna(df['Occur_Hour'].median())
+
+
+# %%
+df.drop(['Time of Occurrence'],axis=1,inplace=True)
+
+# %%
+df.dtypes
+
+# %%
+from sklearn.preprocessing import LabelEncoder
+lab=LabelEncoder()
+df['City']=lab.fit_transform(df['City'])
+df['Crime Description']=lab.fit_transform(df['Crime Description'])
+df['Victim Gender']=lab.fit_transform(df['Victim Gender'])
+df['Case Closed']=lab.fit_transform(df['Case Closed'])
+df['Weapon Used']=lab.fit_transform(df['Weapon Used'])
+df
+
+# %%
+df.isna().sum()
+
+# %%
+y= df['Crime Domain']
+x= df.drop('Crime Domain', axis=1)
+
+
+# %%
+y
+
+# %%
+x
+
+# %%
+df.dtypes
+
+# %%
+from sklearn.model_selection  import train_test_split
+x_train,x_test,y_train,y_test=train_test_split(x,y,test_size=0.30,random_state=42)
+x_train
+
+# %%
+from sklearn.ensemble import RandomForestClassifier
+rf=RandomForestClassifier(n_estimators=100,criterion='entropy',class_weight='balanced')
+rf.fit(x_train,y_train)
+y_pred=rf.predict(x_test)
+y_pred
+
+# %%
+from sklearn.metrics import confusion_matrix,accuracy_score
+cm=confusion_matrix(y_test,y_pred)
+cm
+
+
+# %%
+score=accuracy_score(y_test,y_pred)*100
+score
+
+# %%
+from sklearn.metrics import classification_report
+rep=classification_report(y_test,y_pred)
+print(rep)
+
+# %%
+from sklearn.model_selection import cross_val_score
+
+scores = cross_val_score(
+    rf, x, y, cv=5, scoring="f1_macro"
+)
+
+print("CV F1-score:", scores.mean())
+
+
+# %%
+y_shuffled = np.random.permutation(y)
+
+scores = cross_val_score(
+    rf, x, y_shuffled, cv=5, scoring="f1_macro"
+)
+
+print(scores.mean())
+
+
+
